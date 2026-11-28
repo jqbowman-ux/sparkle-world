@@ -1,6 +1,8 @@
 # Elowyn's Sprinkle World
 
-A dress-up and maze game for Elowyn. It has no ads, no tracking and no in-app purchases, and it works offline once it's installed.
+A dress-up, maze and little-Lock-Haven game for Elowyn. It has no ads, no tracking and no in-app purchases, and it works offline once it's installed.
+
+**What's inside:** a dress-up closet for her girl and puppy, 30 mazes that each win a new outfit item, and a tap-to-walk town based on Lock Haven. The town has the Riverwalk and beach, Pizza King, the Roxy, an ice cream shop, a school, a playground, and the Piper museum and Cub. Each place has an activity, and 12 gifts are hidden around town.
 
 ## Files
 Upload all of these together to the same folder:
@@ -29,5 +31,5 @@ Hold your finger on the title "Elowyn's Sprinkle World" for about a second. From
 
 ## Tweaks
 - **Name pronunciation:** If the iPad voice says her name wrong, open `index.html`, find `SAY_NAME`, and spell her name the way it sounds (for example `'Ello-win'`).
-- **Updating the game:** After you change any file, also change `elowyn-v1` in `sw.js` to `elowyn-v2` (then v3, and so on). The iPad picks up the new version the next time she opens the game.
+- **Updating the game:** Upload the new `index.html` and `sw.js` over the old ones on GitHub (Add file → Upload files, then commit). The iPad downloads the update in the background, so close the game and open it again to see it. If you ever edit the files yourself, also bump the version in `sw.js` (`elowyn-v2` → `elowyn-v3`, and so on).
 - **Sound:** Speech and sound effects follow the iPad's volume. If you hear nothing, check the volume and the silent switch.
