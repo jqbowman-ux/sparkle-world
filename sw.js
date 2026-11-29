@@ -1,6 +1,6 @@
 // Offline support: everything is cached on first visit, so the game works with Wi-Fi off.
 // Updates: the cached copy opens instantly and a fresh copy downloads in the background for next launch.
-const CACHE = 'elowyn-v2';
+const CACHE = 'elowyn-v3';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

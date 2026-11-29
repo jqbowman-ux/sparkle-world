@@ -154,6 +154,10 @@ h1 span{display:block;color:var(--ink);font-size:.6em;margin-top:6px}
 .tmk{transform-box:fill-box;transform-origin:center;animation:tmk .6s ease-out forwards}
 .opt{transform-box:fill-box;transform-origin:center}
 .prop{transform-box:fill-box;transform-origin:center;animation:prop .12s linear infinite}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flame .35s ease-in-out infinite alternate}
+.train{animation:train 42s linear infinite}
+@keyframes flame{from{transform:scaleY(.82)}to{transform:scaleY(1.15)}}
+@keyframes train{from{transform:translateX(-500px)}to{transform:translateX(5400px)}}
 @keyframes squish{0%,100%{transform:scale(1)}40%{transform:scale(1.04,.95)}70%{transform:scale(.98,1.03)}}
 @keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,3px)}}
@@ -253,6 +257,13 @@ const heart=(x,y,s)=>`M${x} ${y+s*.85}C${x-s*1.35} ${y-s*.1} ${x-s*.75} ${y-s*1.
 const spark=(x,y,r)=>`M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z`;
 const fluff=(x,y,r,c)=>{let o=`<circle cx="${x}" cy="${y}" r="${r*.8}" fill="${c}"/>`;for(let i=0;i<8;i++){const a=i*Math.PI/4;o+=`<circle cx="${(x+Math.cos(a)*r*.62).toFixed(1)}" cy="${(y+Math.sin(a)*r*.62).toFixed(1)}" r="${(r*.44).toFixed(1)}" fill="${c}"/>`}return o};
 const flower=(x,y,r,c,cc='#ffe680')=>{let o='';for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;o+=`<circle cx="${(x+Math.cos(a)*r).toFixed(1)}" cy="${(y+Math.sin(a)*r).toFixed(1)}" r="${(r*.78).toFixed(1)}" fill="${c}"/>`}return o+`<circle cx="${x}" cy="${y}" r="${(r*.66).toFixed(1)}" fill="${cc}"/>`};
+const modalOn=()=>document.getElementById('modal').classList.contains('on');
+{let pd=null,lt=0;
+ document.addEventListener('pointerdown',e=>{pd={t:e.target,x:e.clientX,y:e.clientY,id:e.pointerId}},true);
+ document.addEventListener('pointercancel',()=>{pd=null},true);
+ document.addEventListener('pointerup',e=>{if(!pd||e.pointerId!==pd.id)return;const d=pd;pd=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>22)return;let el=d.t;while(el&&el.nodeType===1&&!el.onclick)el=el.parentNode;if(!el||el.nodeType!==1||!el.onclick)return;const hit=document.elementFromPoint(e.clientX,e.clientY);if(!hit||!el.contains(hit))return;lt=performance.now();try{el.onclick(e)}catch(err){console.error(err)}},true);
+ document.addEventListener('click',e=>{if(performance.now()-lt<900){e.stopPropagation();e.preventDefault()}},true);
+}
 const bz=(t,a,b,c,d)=>(1-t)**3*a+3*(1-t)**2*t*b+3*(1-t)*t*t*c+t**3*d;
 
 /* ---------- look data ---------- */
@@ -292,7 +303,7 @@ const PRIZES=[['hat:crown','a sparkly crown'],['phat:party','a party hat for pup
  ['hat:flower','a flower crown'],['cheeks:hearts','heart cheeks'],['phat:crown','a crown for puppy'],['outfit:mermaid','a mermaid dress'],['wings:butterfly','butterfly wings'],['color:rainbow','rainbow hair'],['hat:unicorn','a unicorn horn'],['pfit:cape','a super cape for puppy'],['hand:icecream','an ice cream'],['outfit:gown','a princess dress']];
 const PR={};PRIZES.forEach(([id],i)=>PR[id]=i+1);
 const TPRIZE={plane:['outfit:pilot','a pilot jacket'],icecream:['outfit:sprinkle','a sprinkle dress'],pizza:['hat:chef','a chef hat'],roxy:['outfit:star','a sparkly star dress'],ducks:['hand:duck','a rubber ducky'],play:['shoes:light','light-up sneakers'],school:['hand:crayon','a giant crayon']};
-const GIFTS=[[[2,4],'color:ombre','cotton candy hair'],[[30,2],'hair:crownbraid','a braided crown'],[[16,2],'hat:hearts','heart boppers'],[[11,16],'gems:butterfly','butterfly face paint'],[[39,7],'wings:angel','angel wings'],[[42,19],'shoes:unicorn','unicorn slippers'],[[0,19],'outfit:butterfly','a butterfly dress'],[[26,19],'eyes:rainbow','rainbow eyeshadow'],[[8,5],'lips:glitter','glitter lip gloss'],[[33,13],'fur:rainbow','a rainbow puppy'],[[21,1],'phat:unicorn','a unicorn horn for puppy'],[[43,5],'pfit:princess','a princess dress for puppy']];
+const GIFTS=[[[5,7],'color:ombre','cotton candy hair'],[[58,5],'hair:crownbraid','a braided crown'],[[42,5],'hat:hearts','heart boppers'],[[15,13],'gems:butterfly','butterfly face paint'],[[68,7],'wings:angel','angel wings'],[[72,25],'shoes:unicorn','unicorn slippers'],[[1,24],'outfit:butterfly','a butterfly dress'],[[35,24],'eyes:rainbow','rainbow eyeshadow'],[[47,1],'lips:glitter','glitter lip gloss'],[[61,22],'fur:rainbow','a rainbow puppy'],[[30,29],'phat:unicorn','a unicorn horn for puppy'],[[8,18],'pfit:princess','a princess dress for puppy']];
 const TPR={};Object.entries(TPRIZE).forEach(([k,[id]])=>TPR[id]='a:'+k);GIFTS.forEach(([,id],i)=>TPR[id]='g:'+i);
 const DEF={look:{skin:1,hair:'pigtails',color:'brown',outfit:'tee',shoes:'sneakers',lips:'natural',eyes:'none',cheeks:'pink',gems:'none',hat:'bow',wings:'none',hand:'none'},pup:{fur:'golden',spots:'patch',ears:'floppy',tail:'wag',collar:'red',phat:'none',pfit:'none',pfeet:'none'}};
 
@@ -700,7 +711,7 @@ function place(bob=0){
 }
 function ringPulse(){const r=$('#ring');if(!r)return;r.classList.remove('on');void r.getBoundingClientRect();r.classList.add('on')}
 function loop(t){
- raf=requestAnimationFrame(loop);const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!M||!P)return;
+ raf=requestAnimationFrame(loop);const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!M||!P||modalOn())return;
  const ox=P.x,oy=P.y;if(!done)step(dt);const moved=Math.hypot(P.x-ox,P.y-oy)>1e-4;
  if(moved){idle=0;walkT+=dt;const lt=trail[trail.length-1];if(Math.hypot(P.x-lt.x,P.y-lt.y)>.02){trail.push({x:P.x,y:P.y});if(trail.length>400)trail.shift()}}else if(!done)idle+=dt;
  if(drag&&P.wait&&t-nagT>2200){nagT=t;ringPulse()}
@@ -729,8 +740,8 @@ function tryOn(id){const kk=equip(id);who=PT.includes(kk)?'p':'g';tab=SLOT.inclu
 function prizeCard(o){
  modal(`<div class="card prize" id="pz"><div class="st1"><div class="rays"></div><button class="giftbtn" id="gb" aria-label="Open the present"><svg viewBox="0 0 100 100">${gift(o.a||'#ff7fbf',o.b||'#7ee8c6')}</svg></button><div class="got">${o.thumb}</div></div><div class="acts">${o.acts.map((a,i)=>`<div class="lab"><button class="btn" id="pa${i}" style="--c:${a.c||'#fff'};--d:${a.d||'#eab3cf'}" aria-label="${a.label}">${a.icon}</button><span>${a.label}</span></div>`).join('')}</div></div>`);
  setTimeout(()=>say('Tap the present!',true),300);
- let opened=false;const open=()=>{if(opened)return;opened=true;audio();$('#pz').classList.add('open');sfx.open();const [x,y]=centerOf($('#gb'));burst(x,y,34,9);setTimeout(()=>say(o.line),300)};
- $('#gb').onclick=open;$('#pz').onclick=e=>{if(!e.target.closest('.acts'))open()};
+ let opened=false,ao=0;const open=()=>{clearTimeout(ao);if(opened||!$('#pz'))return;opened=true;audio();$('#pz').classList.add('open');sfx.open();const [x,y]=centerOf($('#gb'));burst(x,y,34,9);setTimeout(()=>say(o.line),300)};
+ ao=setTimeout(open,6000);$('#gb').onclick=open;$('#pz').onclick=e=>{if(!e.target.closest('.acts'))open()};
  o.acts.forEach((a,i)=>{$('#pa'+i).onclick=()=>{sfx.tap();closeModal();a.fn()}});
 }
 const tryAct=id=>({icon:UI.hanger,label:'Try it on',c:'var(--pink)',d:'var(--pinkd)',fn:()=>tryOn(id)});
@@ -747,44 +758,84 @@ function townPrize(id,phrase,again){
  acts.push({icon:UI.town,label:'Back to town',fn:openTown});
  prizeCard({a:'#a98bff',b:'#ffd84d',thumb:thumbSvg(k[0],k[1]),line:`You got ${phrase}!`,acts});
 }
-/* ---------- the town (a little Lock Haven) ---------- */
-const T=64,MW=44,MH=20,FNT="ui-rounded,'SF Pro Rounded',system-ui,sans-serif";
-const TREES=[[1,5],[4,5],[12,5],[16,5],[24,5],[28,5],[32,5],[36,6],[38,9],[41,9],[43,8],[36,10],[10,14],[19,14],[19,16],[3,19],[7,19],[13,19],[17,19],[23,19],[30,19],[34,19]];
+/* ---------- the town (Lock Haven, roughly to scale: river north, Bald Eagle Creek south, university west, airport east) ---------- */
+const T=64,MW=76,MH=30,FNT="ui-rounded,'SF Pro Rounded',system-ui,sans-serif";
+const VST=[[10,1,'FAIRVIEW ST'],[17,1,'JONES ST'],[21,1,''],[26,1,''],[30,1,'BELLEFONTE AVE'],[36,1,'VESPER ST'],[39,1,'GROVE ST'],[46,2,'JAY ST'],[57,1,'HANNA ST'],[62,1,'HENDERSON ST']];
+const TREES=[[2,8],[6,8],[12,8],[15,8],[19,8],[24,8],[28,8],[33,8],[38,8],[44,8],[50,8],[53,8],[58,8],[61,8],[65,6],[72,6],[70,8],[73,8],[9,11],[9,13],[11,11],[16,11],[0,17],[9,19],[25,18],[35,18],[61,18],[3,23],[7,24],[25,23],[34,23],[61,23],[4,27],[12,27],[20,27],[38,27],[50,27],[58,27]];
 const BLD=[
- {k:'uni',x:1,y:8,w:7,h:3,door:[4,11],say:'This is the big college!'},
- {k:'library',x:10,y:8,w:3,h:3,door:[11,11],say:'The library! I love books!'},
- {k:'texas',x:13,y:8,w:2,h:3,door:[13,11],say:'Texas Lunch! Hot dogs!'},
- {k:'pizza',x:15,y:8,w:4,h:3,door:[16,11],act:'pizza'},
- {k:'icecream',x:22,y:8,w:3,h:3,door:[23,11],act:'icecream'},
- {k:'roxy',x:25,y:8,w:5,h:3,door:[27,11],act:'roxy'},
- {k:'toys',x:30,y:8,w:2,h:3,door:[30,11],say:'The toy store!'},
- {k:'heisey',x:32,y:8,w:3,h:3,door:[33,11],say:'The old Heisey house!'},
- {k:'school',x:1,y:14,w:7,h:3,door:[4,17],act:'school'},
- {k:'play',x:12,y:14,w:5,h:2,door:[14,16],act:'play'},
- {k:'house',x:22,y:14,w:3,h:3,door:[23,17],say:'What a pretty house!',c:'#ffd0e6'},
- {k:'house',x:25,y:14,w:3,h:3,door:[26,17],say:'Hello, neighbor!',c:'#d6f5ff'},
- {k:'house',x:28,y:14,w:3,h:3,door:[29,17],say:'A cozy little house!',c:'#fff1b8'},
- {k:'fire',x:31,y:14,w:4,h:3,door:[32,17],say:'The fire station! Wee-oo, wee-oo!'},
- {k:'museum',x:36,y:11,w:5,h:3,door:[38,14],say:'The Piper airplane museum!'},
- {k:'cub',x:39,y:15,w:3,h:1,door:[40,16],act:'plane'},
- {k:'ducks',x:3,y:0,w:6,h:2,door:[6,2],act:'ducks',water:true}
+ {k:'uni',x:1,y:11,w:8,h:3,door:[5,14],say:'This is the big college!'},
+ {k:'play',x:12,y:11,w:4,h:2,door:[13,13],act:'play'},
+ {k:'church',x:18,y:11,w:3,h:3,door:[19,14],say:'What a beautiful church!',c:'#e9dccb'},
+ {k:'library',x:22,y:11,w:4,h:3,door:[23,14],say:'The Ross Library! I love books!'},
+ {k:'church',x:27,y:11,w:3,h:3,door:[28,14],say:'The Great Island church!',c:'#c9b6a0'},
+ {k:'church',x:31,y:11,w:3,h:3,door:[32,14],say:'What a pretty church!',c:'#f1e6d6'},
+ {k:'bakery',x:34,y:11,w:2,h:3,door:[34,14],say:'Cupcakes at the bakery! Yum!'},
+ {k:'toys',x:37,y:11,w:2,h:3,door:[37,14],say:'The toy store!'},
+ {k:'texas',x:40,y:11,w:2,h:3,door:[40,14],say:'Texas Lunch! Hot dogs!'},
+ {k:'pizza',x:42,y:11,w:4,h:3,door:[43,14],act:'pizza'},
+ {k:'roxy',x:48,y:11,w:4,h:3,door:[49,14],act:'roxy'},
+ {k:'icecream',x:52,y:11,w:2,h:3,door:[52,14],act:'icecream'},
+ {k:'heisey',x:54,y:11,w:3,h:3,door:[55,14],say:'The Heisey House Museum!'},
+ {k:'fire',x:58,y:11,w:4,h:3,door:[59,14],say:'The fire station! Wee-oo, wee-oo!'},
+ {k:'house',x:11,y:17,w:3,h:3,door:[12,20],say:'What a pretty house!',c:'#ffd0e6'},
+ {k:'house',x:14,y:17,w:3,h:3,door:[15,20],say:'Hello, neighbor!',c:'#d6f5ff'},
+ {k:'house',x:18,y:17,w:3,h:3,door:[19,20],say:'A cozy little house!',c:'#fff1b8'},
+ {k:'house',x:22,y:17,w:3,h:3,door:[23,20],say:'What a pretty house!',c:'#e2f7d6'},
+ {k:'house',x:27,y:17,w:3,h:3,door:[28,20],say:'Hello, neighbor!',c:'#ffe1cc'},
+ {k:'cityhall',x:31,y:17,w:4,h:3,door:[32,20],say:'This is City Hall!'},
+ {k:'market',x:37,y:17,w:2,h:3,door:[37,20],say:'The old Market House!'},
+ {k:'school',x:40,y:17,w:6,h:3,door:[42,20],act:'school'},
+ {k:'house',x:48,y:17,w:3,h:3,door:[49,20],say:'A cozy little house!',c:'#e8dcff'},
+ {k:'house',x:51,y:17,w:3,h:3,door:[52,20],say:'What a pretty house!',c:'#ffd0e6'},
+ {k:'house',x:54,y:17,w:3,h:3,door:[55,20],say:'Hello, neighbor!',c:'#d6f5ff'},
+ {k:'house',x:58,y:17,w:3,h:3,door:[59,20],say:'A cozy little house!',c:'#fff1b8'},
+ {k:'house',x:11,y:23,w:3,h:2,door:[12,25],say:'Hello, neighbor!',c:'#e2f7d6'},
+ {k:'house',x:18,y:23,w:3,h:2,door:[19,25],say:'What a pretty house!',c:'#ffe1cc'},
+ {k:'house',x:22,y:23,w:3,h:2,door:[23,25],say:'A cozy little house!',c:'#e8dcff'},
+ {k:'house',x:27,y:23,w:3,h:2,door:[28,25],say:'Hello, neighbor!',c:'#ffd0e6'},
+ {k:'station',x:31,y:23,w:3,h:2,door:[32,25],say:'Choo choo! The old train station!'},
+ {k:'house',x:37,y:23,w:2,h:2,door:[37,25],say:'What a tiny house!',c:'#d6f5ff'},
+ {k:'house',x:40,y:23,w:3,h:2,door:[41,25],say:'Hello, neighbor!',c:'#fff1b8'},
+ {k:'house',x:43,y:23,w:3,h:2,door:[44,25],say:'What a pretty house!',c:'#e2f7d6'},
+ {k:'house',x:48,y:23,w:3,h:2,door:[49,25],say:'A cozy little house!',c:'#ffe1cc'},
+ {k:'house',x:51,y:23,w:3,h:2,door:[52,25],say:'Hello, neighbor!',c:'#e8dcff'},
+ {k:'house',x:54,y:23,w:3,h:2,door:[55,25],say:'What a pretty house!',c:'#ffd0e6'},
+ {k:'house',x:58,y:23,w:3,h:2,door:[59,25],say:'A cozy little house!',c:'#d6f5ff'},
+ {k:'museum',x:64,y:11,w:5,h:3,door:[66,14],say:'The Piper airplane museum!'},
+ {k:'cub',x:67,y:16,w:3,h:1,door:[68,17],act:'plane'},
+ {k:'ducks',x:11,y:2,w:7,h:3,door:[14,5],act:'ducks',water:true},
+ {k:'island',x:64,y:3,w:6,h:2,door:[66,6],say:'That is Great Island!',water:true},
+ {k:'sign',x:44,y:0,w:1,h:1,door:[45,1],label:'LOCKPORT',say:'Over the bridge is Lockport!'},
+ {k:'sign',x:29,y:29,w:1,h:1,door:[30,29],label:'MILL HALL',say:'This road goes to Mill Hall!'},
+ {k:'sign',x:63,y:8,w:1,h:1,door:[64,8],label:'MEMORIAL PARK',say:'Memorial Park! Look at the river!'},
+ {k:'sign',x:52,y:6,w:1,h:1,door:[51,6],label:'CANAL PARK',say:'Canal Park! Boats used to float here a long time ago!'},
+ {k:'sign',x:11,y:13,w:1,h:1,door:[11,14],label:'HANNA PARK',say:'Hanna Park! Let us go play!'},
+ {k:'sign',x:61,y:6,w:1,h:1,door:[60,6],label:'CITY BEACH',say:'The city beach! Splash splash!'}
 ];
 let TGRID=null,TBLK=null;
 function buildTown(){
  const g=[];for(let y=0;y<MH;y++)g.push(new Array(MW).fill('g'));
  const set=(x0,x1,y0,y1,c)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)g[y][x]=c};
- set(0,43,0,2,'~');set(27,33,2,3,'b');set(15,17,2,2,'P');set(14,18,3,3,'a');set(5,7,2,2,'d');
- set(0,43,4,4,'L');
- set(0,34,6,6,'S');set(0,34,12,12,'S');set(0,34,18,18,'S');
- for(const y of [7,11,13,17])set(0,34,y,y,'-');
- set(9,9,5,18,'s');set(20,21,5,18,'s');set(20,21,0,3,'=');
- set(35,43,7,7,'p');set(35,43,11,19,'r');set(35,43,17,18,'R');
+ set(0,75,0,1,'h');set(44,49,0,1,'g');
+ set(0,75,2,5,'~');set(13,15,5,5,'d');set(41,43,5,5,'P');set(55,60,5,6,'b');set(40,44,6,6,'a');
+ set(74,75,6,28,'~');
+ set(3,64,7,7,'L');
+ set(0,73,9,9,'S');
+ for(const y of [10,14,16,20,22])set(0,62,y,y,'-');
+ for(const y of [15,21,25])set(0,62,y,y,'S');
+ for(const [x,w] of VST)set(x,x+w-1,9,25,'s');
+ set(46,47,2,6,'=');
+ set(63,73,10,27,'r');set(63,73,21,22,'R');
+ set(0,73,26,26,'k');set(0,75,28,28,'~');set(0,75,29,29,'m');
+ set(30,30,26,27,'s');set(30,30,28,28,'=');set(29,31,29,29,'g');
+ set(1,8,17,19,'f');
  for(const [x,y] of TREES)g[y][x]='t';
  const blk=g.map(r=>r.map(()=>false));
  BLD.forEach(b=>{if(!b.water)for(let y=b.y;y<b.y+b.h;y++)for(let x=b.x;x<b.x+b.w;x++)blk[y][x]=true});
  TGRID=g;TBLK=blk;
 }
-const walk=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&TGRID[y][x]!=='~'&&TGRID[y][x]!=='t'&&!TBLK[y][x];
+const NOWALK='~thmk';
+const walk=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!NOWALK.includes(TGRID[y][x])&&!TBLK[y][x];
 function tpath(sx,sy,tx,ty){
  if(!walk(tx,ty))return null;const prev=new Map(),k=(x,y)=>y*MW+x,q=[[sx,sy]];prev.set(k(sx,sy),-1);
  for(let h=0;h<q.length;h++){const [x,y]=q[h];if(x===tx&&y===ty){const out=[];let c=k(x,y);while(c!==k(sx,sy)){out.unshift([c%MW,(c/MW)|0]);c=prev.get(c)}return out}
@@ -795,9 +846,9 @@ function nearWalk(tx,ty){let best=null,bd=1e9;for(let y=ty-6;y<=ty+6;y++)for(let
 const duck=(x,y,s,baby,flip)=>`<g transform="translate(${x} ${y}) scale(${flip?-s:s} ${s})"><ellipse rx="22" ry="13" fill="${baby?'#ffe14d':'#fff'}" stroke="${baby?'#f0c020':'#e3dcec'}" stroke-width="2"/><path d="M14 -6Q27 -12 24 2Z" fill="${baby?'#ffe14d':'#fff'}"/><circle cx="-14" cy="-14" r="10" fill="${baby?'#ffe14d':'#3fae6a'}"/><path d="M-23 -15L-34 -12L-23 -8Z" fill="#ff9a3c"/><circle cx="-17" cy="-16" r="2" fill="#2e1d33"/>${baby?'':'<path d="M-6 -3Q4 3 14 -1" stroke="#d9d0e6" stroke-width="3" fill="none"/>'}</g>`;
 const cub=face=>`<g><path d="M-112 -2L-132 -44H-114L-90 -14Z" fill="#ffd21f" stroke="#d9a400" stroke-width="3" stroke-linejoin="round"/><path d="M-118 2L-142 8L-118 12Z" fill="#ffd21f" stroke="#d9a400" stroke-width="2"/><path d="M-116 0Q-116 -16 -92 -20L56 -26Q98 -24 104 -6V8Q100 22 58 24L-80 16Q-116 12 -116 0Z" fill="#ffd21f" stroke="#d9a400" stroke-width="3"/><path d="M-110 4L18 0L30 -8L44 0L102 -2" stroke="#2e2433" stroke-width="6" fill="none" stroke-linejoin="round"/><path d="M8 -24L56 -27Q72 -16 64 -4L10 -2Z" fill="#d6f2ff" stroke="#d9a400" stroke-width="2"/>${face?`<svg x="12" y="-52" width="50" height="50" viewBox="46 38 108 108">${girl(S.look)}</svg>`:''}<path d="M-30 -24L-10 -52M40 -26L30 -52" stroke="#c9a000" stroke-width="3"/><rect x="-60" y="-62" width="170" height="14" rx="7" fill="#ffd21f" stroke="#d9a400" stroke-width="3"/><path d="M0 22L-4 40M44 22L48 40" stroke="${INK}" stroke-width="4"/><circle cx="-4" cy="42" r="10" fill="#3a2e3d"/><circle cx="48" cy="42" r="10" fill="#3a2e3d"/><circle cx="-4" cy="42" r="4" fill="#ccc"/><circle cx="48" cy="42" r="4" fill="#ccc"/><path d="M104 -12Q118 0 104 12Z" fill="#d9d4e2"/><g class="prop"><ellipse cx="117" cy="0" rx="5" ry="36" fill="${INK}" opacity=".5"/></g></g>`;
 function tree(x,y){const X=x*T+T/2,Y=y*T+T/2;return `<ellipse cx="${X}" cy="${Y+25}" rx="20" ry="6" fill="${INK}" opacity=".12"/><rect x="${X-5}" y="${Y+4}" width="10" height="22" rx="4" fill="#a8744a"/><circle cx="${X}" cy="${Y-6}" r="22" fill="#5fc770"/><circle cx="${X-8}" cy="${Y-12}" r="12" fill="#7ed98a"/><circle cx="${X+10}" cy="${Y+2}" r="8" fill="#4fb460" opacity=".6"/>`}
+const ttx=(x,y,s,fs,c=INK)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${c}" font-family="${FNT}">${s}</text>`;
 function bldArt(b){
- const X=b.x*T,Y=b.y*T,W=b.w*T,H=b.h*T,dx=(b.door[0]+.5)*T;
- const tx=(x,y,s,fs,c=INK)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${c}" font-family="${FNT}">${s}</text>`;
+ const X=b.x*T,Y=b.y*T,W=b.w*T,H=b.h*T,dx=(b.door[0]+.5)*T,tx=ttx;
  const sh=`<rect x="${X+2}" y="${Y+H-6}" width="${W-4}" height="10" rx="5" fill="${INK}" opacity=".13"/>`;
  const box=(wall,roof)=>sh+`<rect x="${X+4}" y="${Y+12}" width="${W-8}" height="${H-14}" rx="6" fill="${wall}"/><rect x="${X}" y="${Y+2}" width="${W}" height="20" rx="6" fill="${roof}"/>`;
  const wins=(y,c,n,col='#cfefff',w=26,h=28)=>{let s='';for(let i=0;i<n;i++){const wx=X+W*(i+.5)/n;s+=`<rect x="${(wx-w/2).toFixed(0)}" y="${y}" width="${w}" height="${h}" rx="5" fill="${col}" stroke="${c}" stroke-width="3"/>`}return s};
@@ -805,65 +856,105 @@ function bldArt(b){
  const awn=(y,a,c)=>{let s='';for(let x=X+8,i=0;x<X+W-8;x+=16,i++)s+=`<rect x="${x}" y="${y}" width="16" height="14" fill="${i%2?a:c}"/><circle cx="${x+8}" cy="${y+14}" r="8" fill="${i%2?a:c}"/>`;return s};
  const win=(c='#ffeccf')=>`<rect x="${X+12}" y="${Y+H-56}" width="${W-24}" height="42" rx="6" fill="${c}" stroke="#fff" stroke-width="3"/>`;
  const door=c=>`<rect x="${dx-15}" y="${Y+H-60}" width="30" height="58" rx="8" fill="${c}"/><circle cx="${dx+8}" cy="${Y+H-30}" r="2.6" fill="#ffe680"/>`;
+ const arch=(x,y,w,h,c,st)=>`<path d="M${x} ${y+h}V${y+w*.6}Q${x+w/2} ${y-w*.25} ${x+w} ${y+w*.6}V${y+h}Z" fill="${c}"${st?` stroke="${st}" stroke-width="3"`:''}/>`;
  const cx=X+W/2;
  switch(b.k){
   case 'pizza':return box('#ff8f80','#c8423a')+`<path d="M${cx-22} ${Y+6}l4 -22l10 12l8 -18l8 18l10 -12l4 22z" fill="url(#gold)" stroke="#e0a030" stroke-width="2" stroke-linejoin="round"/>`+wins(Y+30,'#c8423a',4)+sign('PIZZA KING','#fff','#d0342c',20)+awn(Y+108,'#fff','#e8463a')+win()+`<circle cx="${X+W-56}" cy="${Y+H-35}" r="16" fill="#f6cf8e"/><circle cx="${X+W-56}" cy="${Y+H-35}" r="12" fill="#e8463a"/><circle cx="${X+W-60}" cy="${Y+H-38}" r="3" fill="#ffe27a"/><circle cx="${X+W-51}" cy="${Y+H-31}" r="3" fill="#ffe27a"/>`+door('#a83232');
-  case 'icecream':return box('#ffc9e3','#ff7fbf')+`<circle cx="${cx}" cy="${Y-10}" r="17" fill="#ff9fc4"/><circle cx="${cx}" cy="${Y-30}" r="14" fill="#9ff0d4"/><circle cx="${cx+2}" cy="${Y-46}" r="5" fill="#ff3b5c"/><path d="M${cx-16} ${Y-2}H${cx+16}L${cx} ${Y+30}Z" fill="#f2b766" stroke="#d9913c" stroke-width="2" stroke-linejoin="round"/>`+wins(Y+30,'#ff7fbf',2)+sign('ICE CREAM','#7ee8c6',INK,18)+awn(Y+108,'#fff','#ff9fcb')+win('#fff4fa')+[X+W-60,X+W-36].map((x,i)=>`<path d="M${x-7} ${Y+H-34}H${x+7}L${x} ${Y+H-18}Z" fill="#f2b766"/><circle cx="${x}" cy="${Y+H-38}" r="7" fill="${i?'#9cc8ff':'#ff9fc4'}"/>`).join('')+door('#ff5fa8');
+  case 'icecream':return box('#ffc9e3','#ff7fbf')+`<circle cx="${cx}" cy="${Y-10}" r="17" fill="#ff9fc4"/><circle cx="${cx}" cy="${Y-30}" r="14" fill="#9ff0d4"/><circle cx="${cx+2}" cy="${Y-46}" r="5" fill="#ff3b5c"/><path d="M${cx-16} ${Y-2}H${cx+16}L${cx} ${Y+30}Z" fill="#f2b766" stroke="#d9913c" stroke-width="2" stroke-linejoin="round"/>`+wins(Y+38,'#ff7fbf',2,'#cfefff',22,22)+sign('ICE CREAM','#7ee8c6',INK,14)+awn(Y+108,'#fff','#ff9fcb')+win('#fff4fa')+`<path d="M${X+W-38} ${Y+H-34}H${X+W-24}L${X+W-31} ${Y+H-18}Z" fill="#f2b766"/><circle cx="${X+W-31}" cy="${Y+H-38}" r="7" fill="#9cc8ff"/>`+door('#ff5fa8');
   case 'roxy':{let s=box('#9b2f52','#5e1a33')+[0,1,2].map(i=>{const wx=X+W*(i+.5)/3;return `<path d="M${wx-14} ${Y+60}V${Y+38}Q${wx} ${Y+24} ${wx+14} ${Y+38}V${Y+60}Z" fill="#ffd56b" opacity=".85"/>`}).join('')+`<rect x="${X+14}" y="${Y+68}" width="${W-28}" height="52" rx="8" fill="#fff6dc" stroke="#ffd56b" stroke-width="5"/>`;
    for(let x=X+22;x<=X+W-22;x+=14)s+=`<circle cx="${x}" cy="${Y+72}" r="3" fill="#ffc22e"/><circle cx="${x}" cy="${Y+116}" r="3" fill="#ffc22e"/>`;
-   return s+tx(cx,Y+108,'ROXY',36,'#d0342c')+`<rect x="${X+16}" y="${Y+130}" width="${W-32}" height="${H-132}" fill="#5e1a33"/>`+[X+34,X+W-62].map(x=>`<rect x="${x}" y="${Y+138}" width="28" height="40" rx="3" fill="#ffd56b"/><rect x="${x+4}" y="${Y+142}" width="20" height="32" fill="#ff8fc8"/><polygon points="${star(x+14,Y+158,6)}" fill="#fff"/>`).join('')+`<rect x="${dx-22}" y="${Y+H-60}" width="44" height="58" rx="6" fill="#ffd56b"/><path d="M${dx} ${Y+H-60}V${Y+H-2}" stroke="#c99a30" stroke-width="3"/>`}
-  case 'library':return sh+`<rect x="${X+6}" y="${Y+40}" width="${W-12}" height="${H-42}" rx="4" fill="#efe2cf"/><path d="M${X} ${Y+44}L${cx} ${Y+4}L${X+W} ${Y+44}Z" fill="#6f9e8a"/><circle cx="${cx}" cy="${Y+30}" r="7" fill="#fff6dc"/>`+sign('LIBRARY','#fff','#3d6e5c',17,Y+54)+[X+20,X+50,X+W-62,X+W-32].map(x=>`<rect x="${x}" y="${Y+96}" width="12" height="${H-98}" fill="#fff"/>`).join('')+`<rect x="${X+6}" y="${Y+90}" width="${W-12}" height="8" fill="#d9cbb5"/>`+door('#6f9e8a');
+   return s+tx(cx,Y+108,'ROXY',34,'#d0342c')+`<rect x="${X+16}" y="${Y+130}" width="${W-32}" height="${H-132}" fill="#5e1a33"/>`+[X+28,X+W-56].map(x=>`<rect x="${x}" y="${Y+138}" width="28" height="40" rx="3" fill="#ffd56b"/><rect x="${x+4}" y="${Y+142}" width="20" height="32" fill="#ff8fc8"/><polygon points="${star(x+14,Y+158,6)}" fill="#fff"/>`).join('')+`<rect x="${dx-20}" y="${Y+H-60}" width="40" height="58" rx="6" fill="#ffd56b"/><path d="M${dx} ${Y+H-60}V${Y+H-2}" stroke="#c99a30" stroke-width="3"/>`}
+  case 'library':return sh+`<rect x="${X+6}" y="${Y+40}" width="${W-12}" height="${H-42}" rx="4" fill="#efe2cf"/><path d="M${X} ${Y+44}L${cx} ${Y+4}L${X+W} ${Y+44}Z" fill="#6f9e8a"/><circle cx="${cx}" cy="${Y+30}" r="7" fill="#fff6dc"/>`+sign('ROSS LIBRARY','#fff','#3d6e5c',17,Y+54)+[X+20,X+56,X+W-68,X+W-32].map(x=>`<rect x="${x}" y="${Y+96}" width="12" height="${H-98}" fill="#fff"/>`).join('')+`<rect x="${X+6}" y="${Y+90}" width="${W-12}" height="8" fill="#d9cbb5"/>`+door('#6f9e8a');
   case 'texas':return box('#fff3da','#3d7bd9')+wins(Y+30,'#3d7bd9',2)+sign('TEXAS LUNCH','#fff','#d0342c',13)+awn(Y+108,'#fff','#5c9bff')+win()+`<rect x="${X+W-58}" y="${Y+H-42}" width="42" height="14" rx="7" fill="#f2c27b"/><rect x="${X+W-62}" y="${Y+H-38}" width="50" height="7" rx="3.5" fill="#e0614f"/><path d="M${X+W-54} ${Y+H-35}q4 -3 8 0t8 0t8 0" stroke="#ffd21f" stroke-width="2" fill="none"/>`+door('#3d7bd9');
   case 'toys':return box('#cdb8ff','#8f72e8')+wins(Y+30,'#8f72e8',2)+sign('TOYS','#fff','#8f72e8',20)+awn(Y+108,'#fff','#b9a0ff')+win('#fff4fa')+`<circle cx="${X+W-36}" cy="${Y+H-26}" r="11" fill="#c98a4f"/><circle cx="${X+W-36}" cy="${Y+H-42}" r="9" fill="#c98a4f"/><circle cx="${X+W-43}" cy="${Y+H-50}" r="4" fill="#c98a4f"/><circle cx="${X+W-29}" cy="${Y+H-50}" r="4" fill="#c98a4f"/><circle cx="${X+W-36}" cy="${Y+H-40}" r="2" fill="${INK}"/>`+door('#8f72e8');
+  case 'bakery':return box('#fff0f5','#ff9fc4')+wins(Y+30,'#ff9fc4',2)+sign('BAKERY','#ffd84d',INK,16)+awn(Y+108,'#fff','#ffb3d9')+win('#fff4fa')+`<path d="M${X+W-46} ${Y+H-30}H${X+W-22}L${X+W-26} ${Y+H-18}H${X+W-42}Z" fill="#9cc8ff"/><circle cx="${X+W-34}" cy="${Y+H-34}" r="10" fill="#ff9fc4"/><circle cx="${X+W-34}" cy="${Y+H-45}" r="3.5" fill="#ff3b5c"/>`+door('#ff7fbf');
   case 'heisey':return sh+`<rect x="${X+10}" y="${Y+64}" width="${W-20}" height="${H-66}" fill="#fff2dc"/><path d="M${X+2} ${Y+72}L${cx} ${Y+2}L${X+W-2} ${Y+72}Z" fill="#6aa888"/><path d="M${X+18} ${Y+66}L${cx} ${Y+14}L${X+W-18} ${Y+66}" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="6 5"/><circle cx="${cx}" cy="${Y+46}" r="11" fill="#cfefff" stroke="#6aa888" stroke-width="3"/>`+wins(Y+80,'#6aa888',3,'#cfefff',22,30)+`<rect x="${X+6}" y="${Y+122}" width="${W-12}" height="10" rx="3" fill="#6aa888"/>`+[X+16,X+56,X+W-56,X+W-16].map(x=>`<rect x="${x-3}" y="${Y+132}" width="6" height="${H-134}" fill="#fff"/>`).join('')+door('#6aa888');
-  case 'uni':{let s=box('#c8614f','#8e3b30')+wins(Y+28,'#fff',6,'#ffe9c9',24,24)+wins(Y+60,'#fff',6,'#ffe9c9',24,24);s+=`<path d="M${cx-92} ${Y+98}L${cx} ${Y+56}L${cx+92} ${Y+98}Z" fill="#fff6ea"/>`+tx(cx,Y+92,'UNIVERSITY',13,'#8e3b30')+[-72,-36,36,72].map(o=>`<rect x="${cx+o-7}" y="${Y+98}" width="14" height="${H-100}" fill="#fff6ea"/>`).join('')+`<rect x="${cx-98}" y="${Y+H-10}" width="196" height="8" fill="#e9dccb"/>`+door('#7a3a2e');return s}
-  case 'school':return box('#ec7a68','#b84a3d')+`<path d="M${cx-26} ${Y+4}V${Y-22}L${cx} ${Y-42}L${cx+26} ${Y-22}V${Y+4}Z" fill="#ec7a68"/><path d="M${cx-32} ${Y-20}L${cx} ${Y-46}L${cx+32} ${Y-20}Z" fill="#b84a3d"/><circle cx="${cx}" cy="${Y-10}" r="8" fill="url(#gold)"/>`+wins(Y+30,'#fff',6,'#cfefff',28,28)+sign('SCHOOL','#ffe680',INK,20)+`<rect x="${X+16}" y="${Y+H-56}" width="${W/2-60}" height="40" rx="6" fill="#cfefff" stroke="#fff" stroke-width="3"/><rect x="${cx+44}" y="${Y+H-56}" width="${W/2-60}" height="40" rx="6" fill="#cfefff" stroke="#fff" stroke-width="3"/>`+tx(X+98,Y+H-28,'ABC',18,'#ff5f7e')+tx(X+W-98,Y+H-28,'123',18,'#3f9be8')+door('#b84a3d');
-  case 'play':{let s=`<ellipse cx="${cx}" cy="${Y+H/2+8}" rx="${W/2+6}" ry="${H/2}" fill="#f2c9a0"/><path d="M${X+40} ${Y+H-8}V${Y+20}M${X+64} ${Y+H-8}V${Y+20}" stroke="#5cb0ff" stroke-width="6"/>`;for(let y=Y+36;y<Y+H-8;y+=18)s+=`<path d="M${X+40} ${y}H${X+64}" stroke="#5cb0ff" stroke-width="4"/>`;
-   return s+`<rect x="${X+36}" y="${Y+14}" width="56" height="10" rx="4" fill="#5cb0ff"/><path d="M${X+88} ${Y+20}Q${X+120} ${Y+40} ${X+146} ${Y+H-12}" stroke="#ff7fbf" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M${X+176} ${Y+H-6}L${X+196} ${Y+10}L${X+216} ${Y+H-6}M${X+276} ${Y+H-6}L${X+296} ${Y+10}L${X+316} ${Y+H-6}M${X+196} ${Y+10}H${X+296}" stroke="#ffc94d" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M${X+226} ${Y+12}V${Y+80}M${X+266} ${Y+12}V${Y+80}" stroke="${INK}" stroke-width="2"/><rect x="${X+214}" y="${Y+80}" width="24" height="7" rx="3" fill="#ff5f7e"/><rect x="${X+254}" y="${Y+80}" width="24" height="7" rx="3" fill="#45d6a4"/>`}
-  case 'house':{const c=b.c,r=shade(c,-.28);return sh+`<rect x="${X+12}" y="${Y+70}" width="${W-24}" height="${H-72}" rx="4" fill="${c}"/><rect x="${X+W-56}" y="${Y+14}" width="18" height="40" fill="${r}"/><path d="M${X+2} ${Y+82}L${cx} ${Y+10}L${X+W-2} ${Y+82}Z" fill="${r}"/><circle cx="${cx}" cy="${Y+56}" r="10" fill="#fff" stroke="${INK}" stroke-opacity=".2" stroke-width="2"/>`+[X+44,X+W-44].map(x=>`<rect x="${x-16}" y="${Y+100}" width="32" height="30" rx="4" fill="#cfefff" stroke="#fff" stroke-width="3"/><rect x="${x-18}" y="${Y+130}" width="36" height="8" rx="3" fill="#7ed98a"/>`+flower(x-8,Y+128,3.2,'#ff8fc8')+flower(x+8,Y+128,3.2,'#ffe680')).join('')+door(r)}
+  case 'church':{const c=b.c,r=shade(c,-.3);return sh+`<rect x="${X+8}" y="${Y+60}" width="${W-16}" height="${H-62}" fill="${c}"/><path d="M${X+2} ${Y+68}L${cx} ${Y+22}L${X+W-2} ${Y+68}Z" fill="${r}"/><rect x="${cx-18}" y="${Y-6}" width="36" height="74" fill="${c}"/><path d="M${cx-24} ${Y-2}L${cx} ${Y-58}L${cx+24} ${Y-2}Z" fill="${r}"/><path d="M${cx} ${Y-58}V${Y-80}M${cx-8} ${Y-72}H${cx+8}" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/><circle cx="${cx}" cy="${Y+20}" r="10" fill="#ffe9a6" stroke="${r}" stroke-width="3"/>`+arch(X+22,Y+84,20,46,'#9fd2ff',r)+arch(X+W-42,Y+84,20,46,'#ffb3d9',r)+arch(dx-17,Y+H-66,34,64,r)}
+  case 'cityhall':return sh+`<rect x="${X+6}" y="${Y+36}" width="${W-12}" height="${H-38}" rx="4" fill="#e8e1d6"/><path d="M${X} ${Y+40}L${cx} ${Y+4}L${X+W} ${Y+40}Z" fill="#8a7f9e"/><circle cx="${cx}" cy="${Y+26}" r="10" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M${cx} ${Y+26}V${Y+19}M${cx} ${Y+26}H${cx+5}" stroke="${INK}" stroke-width="2"/>`+sign('CITY HALL','#fff',INK,17,Y+50)+[X+18,X+48,X+W-60,X+W-30].map(x=>`<rect x="${x}" y="${Y+92}" width="12" height="${H-94}" fill="#fff"/>`).join('')+`<path d="M${X+W-14} ${Y+36}V${Y-26}" stroke="#8f8a9e" stroke-width="3"/><path d="M${X+W-14} ${Y-26}h22v14h-22z" fill="#ff7fbf"/>`+door('#7d728f');
+  case 'market':return box('#d9745f','#9c4a3a')+`<path d="M${cx-14} ${Y+4}V${Y-16}L${cx} ${Y-28}L${cx+14} ${Y-16}V${Y+4}Z" fill="#fff4e0"/>`+arch(X+14,Y+30,24,34,'#ffe9c9','#fff')+arch(X+W-38,Y+30,24,34,'#ffe9c9','#fff')+sign('MARKET',"#fff",'#9c4a3a',14,Y+76)+win()+door('#9c4a3a');
+  case 'station':return sh+`<rect x="${X+10}" y="${Y+40}" width="${W-20}" height="${H-42}" fill="#c8614f"/><path d="M${X-6} ${Y+46}L${X+20} ${Y+10}H${X+W-20}L${X+W+6} ${Y+46}Z" fill="#5f7d6e"/><circle cx="${cx}" cy="${Y+30}" r="9" fill="#fff" stroke="${INK}" stroke-width="2"/>`+tx(cx,Y+70,'STATION',13,'#fff')+wins(Y+80,'#fff4e0',3,'#ffe9c9',18,20)+door('#5f7d6e');
+  case 'uni':{let s=box('#c8614f','#8e3b30')+wins(Y+28,'#fff',7,'#ffe9c9',24,24)+wins(Y+60,'#fff',7,'#ffe9c9',24,24);s+=`<path d="M${cx-96} ${Y+98}L${cx} ${Y+54}L${cx+96} ${Y+98}Z" fill="#fff6ea"/>`+tx(cx,Y+92,'UNIVERSITY',14,'#8e3b30')+[-76,-38,38,76].map(o=>`<rect x="${cx+o-7}" y="${Y+98}" width="14" height="${H-100}" fill="#fff6ea"/>`).join('')+`<rect x="${cx-102}" y="${Y+H-10}" width="204" height="8" fill="#e9dccb"/>`+door('#7a3a2e');return s}
+  case 'school':return box('#ec7a68','#b84a3d')+`<path d="M${cx-26} ${Y+4}V${Y-22}L${cx} ${Y-42}L${cx+26} ${Y-22}V${Y+4}Z" fill="#ec7a68"/><path d="M${cx-32} ${Y-20}L${cx} ${Y-46}L${cx+32} ${Y-20}Z" fill="#b84a3d"/><circle cx="${cx}" cy="${Y-10}" r="8" fill="url(#gold)"/>`+wins(Y+30,'#fff',6,'#cfefff',28,28)+sign('SCHOOL','#ffe680',INK,20)+`<rect x="${X+16}" y="${Y+H-56}" width="${dx-X-40}" height="40" rx="6" fill="#cfefff" stroke="#fff" stroke-width="3"/><rect x="${dx+24}" y="${Y+H-56}" width="${X+W-dx-40}" height="40" rx="6" fill="#cfefff" stroke="#fff" stroke-width="3"/>`+tx((X+dx)/2,Y+H-28,'ABC',18,'#ff5f7e')+tx((X+W+dx)/2,Y+H-28,'123',18,'#3f9be8')+door('#b84a3d');
+  case 'play':{let s=`<ellipse cx="${cx}" cy="${Y+H/2+8}" rx="${W/2+6}" ry="${H/2}" fill="#f2c9a0"/><path d="M${X+30} ${Y+H-8}V${Y+20}M${X+54} ${Y+H-8}V${Y+20}" stroke="#5cb0ff" stroke-width="6"/>`;for(let y=Y+36;y<Y+H-8;y+=18)s+=`<path d="M${X+30} ${y}H${X+54}" stroke="#5cb0ff" stroke-width="4"/>`;
+   return s+`<rect x="${X+26}" y="${Y+14}" width="56" height="10" rx="4" fill="#5cb0ff"/><path d="M${X+78} ${Y+20}Q${X+106} ${Y+40} ${X+128} ${Y+H-12}" stroke="#ff7fbf" stroke-width="18" fill="none" stroke-linecap="round"/><path d="M${X+150} ${Y+H-6}L${X+166} ${Y+10}L${X+182} ${Y+H-6}M${X+226} ${Y+H-6}L${X+242} ${Y+10}L${X+258} ${Y+H-6}M${X+166} ${Y+10}H${X+242}" stroke="#ffc94d" stroke-width="7" fill="none" stroke-linejoin="round"/><path d="M${X+190} ${Y+12}V${Y+80}M${X+218} ${Y+12}V${Y+80}" stroke="${INK}" stroke-width="2"/><rect x="${X+180}" y="${Y+80}" width="20" height="7" rx="3" fill="#ff5f7e"/><rect x="${X+208}" y="${Y+80}" width="20" height="7" rx="3" fill="#45d6a4"/>`}
+  case 'house':{const c=b.c,r=shade(c,-.28),tall=b.h>2,top=tall?Y+70:Y+46;return sh+`<rect x="${X+12}" y="${top}" width="${W-24}" height="${Y+H-2-top}" rx="4" fill="${c}"/>${tall?`<rect x="${X+W-56}" y="${Y+14}" width="18" height="40" fill="${r}"/>`:''}<path d="M${X+2} ${top+12}L${cx} ${tall?Y+10:Y+2}L${X+W-2} ${top+12}Z" fill="${r}"/>${tall?`<circle cx="${cx}" cy="${Y+56}" r="10" fill="#fff" stroke="${INK}" stroke-opacity=".2" stroke-width="2"/>`:''}`+(W>=150?[X+40,X+W-40]:[]).map(x=>`<rect x="${x-14}" y="${top+(tall?30:22)}" width="28" height="${tall?30:24}" rx="4" fill="#cfefff" stroke="#fff" stroke-width="3"/><rect x="${x-16}" y="${top+(tall?60:46)}" width="32" height="7" rx="3" fill="#7ed98a"/>`+flower(x-7,top+(tall?58:44),3,'#ff8fc8')+flower(x+7,top+(tall?58:44),3,'#ffe680')).join('')+`<rect x="${dx-14}" y="${Y+H-(tall?60:50)}" width="28" height="${tall?58:48}" rx="7" fill="${r}"/><circle cx="${dx+7}" cy="${Y+H-(tall?30:26)}" r="2.4" fill="#ffe680"/>`}
   case 'fire':{const gx=X+W/2+4,gw=W/2-24;return box('#ff6b6b','#c43d3d')+wins(Y+30,'#c43d3d',4)+sign('FIRE STATION','#fff','#c43d3d',14)+`<rect x="${gx}" y="${Y+110}" width="${gw}" height="${H-112}" rx="6" fill="#fff"/><rect x="${gx+10}" y="${Y+132}" width="${gw-20}" height="${H-136}" rx="8" fill="#e8304f"/><rect x="${gx+18}" y="${Y+140}" width="${gw-36}" height="18" rx="4" fill="#cfefff"/><circle cx="${gx+22}" cy="${Y+172}" r="5" fill="#ffe680"/><circle cx="${gx+gw-22}" cy="${Y+172}" r="5" fill="#ffe680"/><rect x="${gx+gw/2-14}" y="${Y+124}" width="28" height="8" rx="4" fill="#5cb8ff"/>`+door('#c43d3d')}
   case 'museum':return sh+`<path d="M${X+6} ${Y+H-2}V${Y+56}Q${cx} ${Y-14} ${X+W-6} ${Y+56}V${Y+H-2}Z" fill="#b6c9ea"/><path d="M${X+40} ${Y+44}Q${cx} ${Y-2} ${X+W-40} ${Y+44}" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/><path d="M${cx-30} ${Y+40}H${cx+30}M${cx-20} ${Y+47}H${cx+20}" stroke="#ffd21f" stroke-width="4" stroke-linecap="round"/>`+sign('PIPER MUSEUM','#2f5fb3','#fff',15,Y+62)+`<rect x="${X+24}" y="${Y+106}" width="${W-48}" height="${H-108}" rx="6" fill="#8fa8d6"/>`+[1,2,3,4].map(i=>`<path d="M${X+24+(W-48)*i/5} ${Y+106}V${Y+H-2}" stroke="#7d96c4" stroke-width="3"/>`).join('')+door('#2f5fb3');
   case 'cub':return `<ellipse cx="${cx}" cy="${Y+T-6}" rx="${W/2-10}" ry="8" fill="${INK}" opacity=".15"/><g transform="translate(${cx+8} ${Y+T*.36}) scale(.74)">${cub(false)}</g>`;
-  case 'ducks':return [[4.2,.9,1.2,0],[5.4,1.3,1.2,0],[7.2,.7,1.2,0],[6.1,1.55,.7,1],[6.6,1.65,.7,1]].map(([x,y,sc,bb],i)=>`<g class="tduck" style="animation-delay:-${i*.7}s"><ellipse cx="${x*T}" cy="${y*T+12}" rx="${26*sc}" ry="${6*sc}" fill="#bfeaff" opacity=".8"/>${duck(x*T,y*T,sc,bb,false)}</g>`).join('');
+  case 'ducks':return [[12.2,3.4,1.2,0],[13.6,3.9,1.2,0],[16.2,3.2,1.2,0],[14.6,4.25,.7,1],[15.2,4.35,.7,1]].map(([x,y,sc,bb],i)=>`<g class="tduck" style="animation-delay:-${i*.7}s"><ellipse cx="${x*T}" cy="${y*T+12}" rx="${26*sc}" ry="${6*sc}" fill="#bfeaff" opacity=".8"/>${duck(x*T,y*T,sc,bb,false)}</g>`).join('');
+  case 'island':{let s=`<ellipse cx="${cx}" cy="${Y+H/2+8}" rx="${W/2+6}" ry="${H/2+6}" fill="#f2dab2"/><ellipse cx="${cx}" cy="${Y+H/2+2}" rx="${W/2-6}" ry="${H/2-4}" fill="#8fd889"/>`;for(let i=0;i<7;i++){const x=X+30+i*(W-60)/6,y=Y+H/2-6+(i%2)*14;s+=`<circle cx="${x}" cy="${y}" r="20" fill="${i%2?'#5fc770':'#4fb460'}"/>`}return s+ttx(cx,Y+H-2,'GREAT ISLAND',13,'#2e6e3a')}
+  case 'sign':{const w=Math.max(70,b.label.length*8.4+18),sx=X+T/2;return `<path d="M${sx} ${Y+T-4}V${Y+24}" stroke="#a8744a" stroke-width="6"/><rect x="${sx-w/2}" y="${Y+6}" width="${w}" height="26" rx="6" fill="#a8744a" stroke="#8a5a34" stroke-width="2"/>`+ttx(sx,Y+24,b.label,12,'#fff')}
  }
  return '';
 }
 function townArt(){
- const W=MW*T,H=MH*T,r=rng(77),tx=(x,y,s,fs,c=INK)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${c}" font-family="${FNT}">${s}</text>`;
+ const W=MW*T,H=MH*T,r=rng(77),tx=ttx;
  let o=`<rect x="-600" y="-600" width="${W+1200}" height="${H+1200}" fill="#a8e6a1"/>`;
- for(let i=0;i<140;i++){const x=Math.round(r()*W),y=Math.round(3*T+r()*(H-3*T));o+=`<path d="M${x} ${y}l3 -7l3 7" stroke="#8fd889" stroke-width="2" fill="none"/>`}
- o+=`<rect x="-600" y="-600" width="${W+1200}" height="${600+3*T}" fill="#79c6ee"/><path d="M-600 ${3*T-6}H${W+600}" stroke="#a6e0f8" stroke-width="12"/>`;
- for(let i=0;i<60;i++){const x=Math.round(r()*W),y=Math.round(12+r()*(3*T-44));o+=`<path d="M${x} ${y}q8 -6 16 0t16 0" stroke="#b9e8ff" stroke-width="3" fill="none" stroke-linecap="round"/>`}
- o+=`<path d="M${27*T} ${4*T}V${2.6*T}Q${30.5*T} ${1.75*T} ${34*T} ${2.6*T}V${4*T}Z" fill="#ffe3a3"/><path d="M${31*T} ${3.7*T}V${2.9*T-26}" stroke="#fff" stroke-width="5"/><path d="M${31*T-46} ${2.9*T-22}Q${31*T} ${2.9*T-84} ${31*T+46} ${2.9*T-22}Z" fill="#ff7fbf"/><path d="M${31*T} ${2.9*T-22}Q${31*T-4} ${2.9*T-60} ${31*T} ${2.9*T-62}Q${31*T+4} ${2.9*T-60} ${31*T} ${2.9*T-22}" fill="#fff"/><rect x="${28.2*T}" y="${3.15*T}" width="70" height="34" rx="6" fill="#7ee8c6"/><path d="M${28.2*T+16} ${3.15*T}v34M${28.2*T+38} ${3.15*T}v34" stroke="#fff" stroke-width="5"/><path d="M${32.6*T} ${3.3*T}h22l-3 20h-16z" fill="#ffd84d"/>`;
- o+=`<rect x="${5*T+6}" y="${2*T-12}" width="${3*T-12}" height="${T+12}" fill="#c9965f"/>`+[1,2,3,4,5,6,7,8,9,10,11,12,13,14].map(i=>`<path d="M${5*T+6+i*12.8} ${2*T-12}V${3*T}" stroke="#a87442" stroke-width="2"/>`).join('');
- o+=`<rect x="${15*T+4}" y="${2*T+4}" width="${3*T-8}" height="${T-4}" rx="10" fill="#e0b07a" stroke="#c48c52" stroke-width="4"/><polygon points="${star(16.5*T,2.55*T,14)}" fill="#fff6c9" opacity=".8"/><rect x="${14*T}" y="${3*T}" width="${5*T}" height="${T}" fill="#dcd6e6"/><path d="M${14*T} ${3*T+16}H${19*T}M${14*T} ${3*T+32}H${19*T}M${14*T} ${3*T+48}H${19*T}" stroke="#c4bdd2" stroke-width="3"/>`;
- o+=`<rect x="-600" y="${5*T}" width="${W+1200}" height="${T}" fill="#97dd90"/><rect x="-600" y="${4*T+5}" width="${W+1200}" height="${T-10}" fill="#f2dab2"/><path d="M-600 ${4*T+7}H${W+600}M-600 ${5*T-7}H${W+600}" stroke="#e3c494" stroke-width="3"/>`;
- for(let x=1;x<MW;x+=4)if(x!==21)o+=`<path d="M${x*T+T/2} ${4*T+36}V${4*T+6}" stroke="${INK}" stroke-width="4"/><circle cx="${x*T+T/2}" cy="${4*T+5}" r="7" fill="#fff3a6" stroke="${INK}" stroke-width="2"/>`;
- for(const y of [7,11,13,17]){o+=`<rect x="0" y="${y*T}" width="${35*T}" height="${T}" fill="#ece6f2"/>`;for(let x=1;x<35;x++)o+=`<path d="M${x*T} ${y*T}v${T}" stroke="#ddd4e8" stroke-width="2"/>`}
- for(const y of [6,12,18])o+=`<rect x="0" y="${y*T}" width="${35*T}" height="${T}" fill="#8f8a9e"/><path d="M10 ${y*T+T/2}H${35*T}" stroke="#ffe27a" stroke-width="4" stroke-dasharray="22 18"/>`;
- for(const [x,w] of [[9,1],[20,2]])o+=`<rect x="${x*T}" y="${5*T}" width="${w*T}" height="${14*T}" fill="#8f8a9e"/><path d="M${(x+w/2)*T} ${5*T}V${19*T}" stroke="#ffe27a" stroke-width="4" stroke-dasharray="22 18"/>`;
- for(const y of [6,12,18])for(const x of [9,20])o+=[0,1,2,3,4].map(i=>`<rect x="${x*T-10-i*0}" y="${y*T+6+i*11}" width="${x===9?T+20:2*T+20}" height="6" fill="#fff" opacity=".0"/>`).join('');
- const ss=(x,y,l)=>`<path d="M${x} ${y+30}V${y}" stroke="#8f8a9e" stroke-width="3"/><rect x="${x-34}" y="${y-14}" width="68" height="16" rx="3" fill="#3faa6a"/>`+tx(x,y-2,l,11,'#fff');
- o+=ss(19.5*T,10.45*T,'MAIN ST')+ss(19.5*T,8.45*T,'WATER ST')+ss(22.5*T,5.45*T,'JAY ST')+ss(8.5*T,16.45*T,'CHURCH ST');
- o+=`<rect x="${20*T-8}" y="-600" width="${2*T+16}" height="${600+4*T}" fill="#d6d0e2"/><path d="M${20*T-4} -600V${4*T}M${22*T+4} -600V${4*T}" stroke="#9e95b5" stroke-width="8"/><path d="M${21*T} -600V${4*T}" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/><rect x="${20*T-20}" y="-600" width="10" height="${600+3*T}" fill="#4f9ccc" opacity=".35"/>`;
- o+=`<rect x="${35*T}" y="${11*T}" width="${9*T}" height="${9*T}" fill="#cbc6d8"/><rect x="${35*T}" y="${17*T}" width="${9*T}" height="${2*T}" fill="#77738a"/><path d="M${35*T} ${18*T}H${44*T}" stroke="#fff" stroke-width="6" stroke-dasharray="40 30"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${43*T+6}" y="${17*T+10+i*18}" width="40" height="8" fill="#fff"/>`).join('')+`<path d="M${43.4*T} ${12.9*T}V${11.2*T}" stroke="${INK}" stroke-width="4"/><path d="M${43.4*T} ${11.2*T}L${43.4*T-40} ${11.3*T}L${43.4*T-40} ${11.6*T}L${43.4*T} ${11.7*T}Z" fill="#ff8a3c"/><path d="M${43.4*T-14} ${11.25*T}V${11.65*T}M${43.4*T-28} ${11.28*T}V${11.62*T}" stroke="#fff" stroke-width="4"/>`+tx(37.2*T,16.5*T,'PIPER',30,'#a59fb8');
- o+=`<rect x="${35*T}" y="${7*T+10}" width="${9*T}" height="${T-20}" rx="20" fill="#f2dab2"/><path d="M${36*T+20} ${9.3*T}V${8.5*T}" stroke="#a8744a" stroke-width="5"/><rect x="${35.4*T}" y="${8.05*T}" width="120" height="28" rx="6" fill="#a8744a"/>`+tx(36.35*T,8.05*T+19,'MEMORIAL PARK',11,'#fff')+`<rect x="${39.5*T}" y="${8.4*T}" width="70" height="12" rx="4" fill="#c98a4f"/><path d="M${39.5*T+8} ${8.4*T+12}v12M${39.5*T+62} ${8.4*T+12}v12" stroke="#a8744a" stroke-width="5"/>`;
- o+=`<rect x="${10*T}" y="${14*T}" width="${10*T}" height="${3*T}" rx="28" fill="#b6eeae"/><rect x="${17.2*T}" y="${16.2*T}" width="96" height="26" rx="6" fill="#a8744a"/>`+tx(17.95*T,16.2*T+18,'PARK',13,'#fff');
- for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(TGRID[y][x]==='g'&&!TBLK[y][x]&&r()<.22)o+=flower(Math.round(x*T+10+r()*44),Math.round(y*T+10+r()*44),3.4,CC[(r()*6)|0],'#fff');
+ for(let i=0;i<120;i++){const x=Math.round(r()*W),y=Math.round(6*T+r()*(H-8*T));o+=`<path d="M${x} ${y}l3 -7l3 7" stroke="#8fd889" stroke-width="2" fill="none"/>`}
+ /* far bank (Lockport side) with hills */
+ o+=`<rect x="-600" y="-600" width="${W+1200}" height="${600+2*T}" fill="#7cc87a"/>`;
+ for(let i=0;i<40;i++){const x=Math.round(i*W/40+r()*40),y=Math.round(T*.6+r()*T*.7);o+=`<circle cx="${x}" cy="${y}" r="${22+r()*12|0}" fill="${i%2?'#5aae62':'#4f9f58'}"/>`}
+ o+=`<rect x="${44*T}" y="0" width="${6*T}" height="${2*T}" fill="#a8e6a1"/>`;
+ /* the West Branch Susquehanna */
+ o+=`<rect x="-600" y="${2*T}" width="${W+1200}" height="${4*T}" fill="#79c6ee"/><path d="M-600 ${6*T-6}H${W+600}M-600 ${2*T+6}H${W+600}" stroke="#a6e0f8" stroke-width="12"/>`;
+ for(let i=0;i<90;i++){const x=Math.round(r()*W),y=Math.round(2*T+14+r()*(4*T-50));o+=`<path d="M${x} ${y}q8 -6 16 0t16 0" stroke="#b9e8ff" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+ o+=tx(30*T,4.15*T,'WEST BRANCH SUSQUEHANNA RIVER',22,'#5aaedb');
+ /* Bald Eagle Creek, east channel and south edge */
+ o+=`<rect x="${74*T}" y="${2*T}" width="${2*T+600}" height="${27*T}" fill="#79c6ee"/><rect x="-600" y="${28*T}" width="${W+1200}" height="${T}" fill="#79c6ee"/>`;
+ for(let i=0;i<30;i++){const x=Math.round(r()*W),y=Math.round(28*T+14+r()*(T-30));o+=`<path d="M${x} ${y}q8 -6 16 0t16 0" stroke="#b9e8ff" stroke-width="3" fill="none" stroke-linecap="round"/>`}
+ o+=tx(14*T,28.62*T,'BALD EAGLE CREEK',18,'#4f9fcc');
+ /* Bald Eagle Mountain */
+ o+=`<rect x="-600" y="${29*T}" width="${W+1200}" height="${600+T}" fill="#5aae62"/>`;for(let i=0;i<46;i++){const x=Math.round(i*W/46+r()*30),y=Math.round(29*T+T*.55+r()*14);o+=`<circle cx="${x}" cy="${y}" r="${24+r()*10|0}" fill="${i%2?'#4f9f58':'#468f4f'}"/>`}
+ o+=`<rect x="${29*T}" y="${29*T}" width="${3*T}" height="${T}" fill="#a8e6a1"/>`+tx(52*T,29.7*T,'BALD EAGLE MOUNTAIN',20,'#e9f7e0');
+ /* riverbank features */
+ o+=`<path d="M${55*T} ${7*T}V${5.4*T}Q${58*T} ${4.8*T} ${61*T} ${5.4*T}V${7*T}Z" fill="#ffe3a3"/><path d="M${58*T} ${6.7*T}V${5.9*T-26}" stroke="#fff" stroke-width="5"/><path d="M${58*T-46} ${5.9*T-22}Q${58*T} ${5.9*T-84} ${58*T+46} ${5.9*T-22}Z" fill="#ff7fbf"/><path d="M${58*T} ${5.9*T-22}Q${58*T-4} ${5.9*T-60} ${58*T} ${5.9*T-62}Q${58*T+4} ${5.9*T-60} ${58*T} ${5.9*T-22}" fill="#fff"/><rect x="${55.6*T}" y="${6.1*T}" width="70" height="34" rx="6" fill="#7ee8c6"/><path d="M${55.6*T+16} ${6.1*T}v34M${55.6*T+38} ${6.1*T}v34" stroke="#fff" stroke-width="5"/>`;
+ o+=`<rect x="${13*T+6}" y="${5*T-12}" width="${3*T-12}" height="${T+12}" fill="#c9965f"/>`+Array.from({length:14},(_,i)=>`<path d="M${13*T+6+(i+1)*12.8} ${5*T-12}V${6*T}" stroke="#a87442" stroke-width="2"/>`).join('');
+ o+=`<rect x="${41*T+4}" y="${5*T+4}" width="${3*T-8}" height="${T-4}" rx="10" fill="#e0b07a" stroke="#c48c52" stroke-width="4"/><polygon points="${star(42.5*T,5.55*T,14)}" fill="#fff6c9" opacity=".8"/><rect x="${40*T}" y="${6*T}" width="${5*T}" height="${T}" fill="#dcd6e6"/><path d="M${40*T} ${6*T+16}H${45*T}M${40*T} ${6*T+32}H${45*T}M${40*T} ${6*T+48}H${45*T}" stroke="#c4bdd2" stroke-width="3"/>`;
+ o+=`<path d="M${48*T} ${6.55*T}H${52*T}" stroke="#7cc4e8" stroke-width="20" stroke-linecap="round"/><rect x="${49.2*T}" y="${6.55*T-16}" width="10" height="32" fill="#a8744a"/><rect x="${50.8*T}" y="${6.55*T-16}" width="10" height="32" fill="#a8744a"/>`;
+ /* Riverwalk on the levee */
+ o+=`<rect x="0" y="${8*T}" width="${W}" height="${T}" fill="#97dd90"/><rect x="${3*T}" y="${7*T+5}" width="${62*T}" height="${T-10}" rx="20" fill="#f2dab2"/><path d="M${3*T+20} ${7*T+7}H${65*T-20}M${3*T+20} ${8*T-7}H${65*T-20}" stroke="#e3c494" stroke-width="3"/>`;
+ for(let x=4;x<65;x+=4)if(x!==46&&x!==47)o+=`<path d="M${x*T+T/2} ${7*T+36}V${7*T+6}" stroke="${INK}" stroke-width="4"/><circle cx="${x*T+T/2}" cy="${7*T+5}" r="7" fill="#fff3a6" stroke="${INK}" stroke-width="2"/>`;
+ /* streets */
+ for(const y of [10,14,16,20,22]){o+=`<rect x="0" y="${y*T}" width="${63*T}" height="${T}" fill="#ece6f2"/>`;for(let x=1;x<63;x++)o+=`<path d="M${x*T} ${y*T}v${T}" stroke="#ddd4e8" stroke-width="2"/>`}
+ o+=`<rect x="0" y="${9*T}" width="${74*T}" height="${T}" fill="#8f8a9e"/><path d="M10 ${9*T+T/2}H${74*T}" stroke="#ffe27a" stroke-width="4" stroke-dasharray="22 18"/>`;
+ for(const y of [15,21,25])o+=`<rect x="0" y="${y*T}" width="${63*T}" height="${T}" fill="#8f8a9e"/><path d="M10 ${y*T+T/2}H${63*T}" stroke="#ffe27a" stroke-width="4" stroke-dasharray="22 18"/>`;
+ for(const [x,w] of VST){const y1=x===30?30:26;o+=`<rect x="${x*T}" y="${9*T}" width="${w*T}" height="${(y1-9)*T}" fill="#8f8a9e"/><path d="M${(x+w/2)*T} ${9*T}V${y1*T}" stroke="#ffe27a" stroke-width="4" stroke-dasharray="22 18"/>`}
+ /* Jay Street Bridge to Lockport */
+ o+=`<rect x="${46*T-8}" y="0" width="${2*T+16}" height="${7*T}" fill="#d6d0e2"/><path d="M${46*T-4} 0V${7*T}M${48*T+4} 0V${7*T}" stroke="#9e95b5" stroke-width="8"/><path d="M${47*T} 0V${7*T}" stroke="#fff" stroke-width="3" stroke-dasharray="18 14"/><rect x="${46*T-20}" y="${2*T}" width="10" height="${4*T}" fill="#4f9ccc" opacity=".35"/>`;
+ /* Bellefonte Ave bridge over the creek */
+ o+=`<rect x="${30*T-8}" y="${28*T}" width="${T+16}" height="${T}" fill="#d6d0e2"/><path d="M${30*T-4} ${28*T}V${29*T}M${31*T+4} ${28*T}V${29*T}" stroke="#9e95b5" stroke-width="8"/>`;
+ /* railroad along Bald Eagle St */
+ o+=`<rect x="-600" y="${26*T}" width="${74*T+600}" height="${T}" fill="#c9b9a4"/>`;for(let x=-600;x<74*T;x+=22)o+=`<rect x="${x}" y="${26*T+14}" width="12" height="${T-28}" fill="#8a6a4a"/>`;
+ o+=`<path d="M-600 ${26*T+22}H${74*T}M-600 ${27*T-22}H${74*T}" stroke="#7a7486" stroke-width="5"/><rect x="${30*T}" y="${26*T}" width="${T}" height="${T}" fill="#8f8a9e"/><path d="M${30*T+6} ${26*T+8}l${T-12} ${T-16}M${31*T-6} ${26*T+8}l${-T+12} ${T-16}" stroke="#fff" stroke-width="6" opacity=".9"/>`;
+ /* university athletic field */
+ o+=`<rect x="${T+6}" y="${17*T+6}" width="${8*T-12}" height="${3*T-12}" rx="16" fill="#62c46f"/><rect x="${T+20}" y="${17*T+20}" width="${8*T-40}" height="${3*T-40}" fill="none" stroke="#fff" stroke-width="4"/><path d="M${5*T} ${17*T+20}V${20*T-20}" stroke="#fff" stroke-width="4"/><circle cx="${5*T}" cy="${18.5*T}" r="26" fill="none" stroke="#fff" stroke-width="4"/>`+tx(5*T,18.5*T+60,'GO EAGLES',16,'#fff');
+ /* Hanna Park lawn, Memorial Park, airport */
+ o+=`<rect x="${11*T}" y="${11*T}" width="${6*T}" height="${3*T}" rx="26" fill="#b6eeae"/>`;
+ o+=`<rect x="${63*T}" y="${6*T}" width="${11*T}" height="${3*T}" fill="#b6eeae"/><path d="M${66*T} ${7.5*T}H${73*T}" stroke="#f2dab2" stroke-width="26" stroke-linecap="round"/><path d="M${68*T} ${6.2*T}L${70.5*T} ${5.75*T}L${73*T} ${6.2*T}Z" fill="#ff9fc4"/><rect x="${68.3*T}" y="${6.2*T}" width="8" height="40" fill="#fff"/><rect x="${72.6*T}" y="${6.2*T}" width="8" height="40" fill="#fff"/>`;
+ o+=`<rect x="${63*T}" y="${10*T}" width="${11*T}" height="${18*T}" fill="#cbc6d8"/><rect x="${63*T}" y="${21*T}" width="${11*T}" height="${2*T}" fill="#77738a"/><path d="M${63*T} ${22*T}H${74*T}" stroke="#fff" stroke-width="6" stroke-dasharray="40 30"/>`+[0,1,2,3,4,5].map(i=>`<rect x="${73*T+6}" y="${21*T+10+i*18}" width="40" height="8" fill="#fff"/>`).join('')+`<path d="M${72.6*T} ${11.9*T}V${10.2*T}" stroke="${INK}" stroke-width="4"/><path d="M${72.6*T} ${10.2*T}L${72.6*T-40} ${10.3*T}L${72.6*T-40} ${10.6*T}L${72.6*T} ${10.7*T}Z" fill="#ff8a3c"/>`+tx(66*T,24.6*T,'PIPER MEMORIAL AIRPORT',22,'#a59fb8');
+ /* campus lawn */
+ o+=`<rect x="0" y="${23*T}" width="${10*T}" height="${2*T}" fill="#b6eeae"/>`;
+ /* street signs */
+ const ss=(x,y,l)=>{const w=l.length*7.4+16;return `<path d="M${x} ${y+30}V${y}" stroke="#8f8a9e" stroke-width="3"/><rect x="${x-w/2}" y="${y-14}" width="${w}" height="16" rx="3" fill="#3faa6a"/>`+tx(x,y-2,l,11,'#fff')};
+ for(const [x,w,l] of VST)if(l)o+=ss((x+w)*T+40,10.4*T,l);
+ o+=ss(8.5*T,10.45*T,'WATER ST')+ss(8.5*T,14.45*T,'MAIN ST')+ss(8.5*T,20.45*T,'CHURCH ST')+ss(8.5*T,24.6*T,'BALD EAGLE ST');
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(TGRID[y][x]==='g'&&!TBLK[y][x]&&y>5&&y<28&&r()<.12)o+=flower(Math.round(x*T+10+r()*44),Math.round(y*T+10+r()*44),3.4,CC[(r()*6)|0],'#fff');
  for(const [x,y] of TREES)o+=tree(x,y);
  BLD.forEach((b,i)=>{o+=`<g class="bld" id="bd${i}">${bldArt(b)}</g>`});
+ /* a little train that chugs along the tracks */
+ o+=`<g class="train"><g transform="translate(0 ${26*T+6})">${['#ff7fbf','#b9a0ff','#7ee8c6'].map((c,i)=>`<rect x="${-(i+1)*98}" y="-6" width="88" height="44" rx="8" fill="${c}"/><rect x="${-(i+1)*98+12}" y="2" width="22" height="16" rx="3" fill="#fff"/><rect x="${-(i+1)*98+50}" y="2" width="22" height="16" rx="3" fill="#fff"/><circle cx="${-(i+1)*98+20}" cy="42" r="8" fill="${INK}"/><circle cx="${-(i+1)*98+68}" cy="42" r="8" fill="${INK}"/>`).join('')}<rect x="0" y="-14" width="96" height="52" rx="10" fill="#ff5f7e"/><rect x="56" y="-36" width="34" height="30" rx="4" fill="#ff5f7e"/><rect x="62" y="-30" width="22" height="16" rx="3" fill="#cfefff"/><rect x="14" y="-34" width="14" height="22" fill="${INK}"/><circle cx="21" cy="-46" r="9" fill="#fff" opacity=".8"/><circle cx="34" cy="-58" r="12" fill="#fff" opacity=".6"/><path d="M96 30l18 12h-18z" fill="#ffd84d"/><circle cx="24" cy="42" r="10" fill="${INK}"/><circle cx="72" cy="42" r="10" fill="${INK}"/></g></g>`;
  return o;
 }
 const giftsArt=()=>GIFTS.map(([p],i)=>S.tg[i]?'':`<g id="tgi${i}" transform="translate(${p[0]*T+T/2} ${p[1]*T+T/2})"><ellipse cy="22" rx="20" ry="6" fill="${INK}" opacity=".15"/><g class="tgb"><g transform="translate(-27 -38) scale(.54)">${gift(CC[i%6],'#fff')}</g><path d="${spark(22,-26,7)}" fill="#fff"/></g></g>`).join('');
 const tw=$('#tw');
-let TW={x:19.5,y:11.5,path:[],dest:null,trail:[],flip:1,cam:null,q:{x:19,y:11.5},seen:false},TV={s:1,w:600,h:400},traf=0,tlast=0,twT=0;
+let TW={x:44.5,y:14.5,path:[],dest:null,trail:[],flip:1,cam:null,q:{x:44,y:14.5},seen:false,free:false},TV={s:1,w:600,h:400},traf=0,tlast=0,twT=0,tdn=null;
 function fitTown(){const r=tw.getBoundingClientRect();TV.s=Math.min(r.width,r.height)/(8.5*T)||1;TV.w=r.width/TV.s;TV.h=r.height/TV.s}
 function camClamp(c){const W=MW*T,H=MH*T;return{x:TV.w>=W?(W-TV.w)/2:clamp(c.x,0,W-TV.w),y:TV.h>=H?(H-TV.h)/2:clamp(c.y,0,H-TV.h)}}
 const camTarget=()=>camClamp({x:TW.x*T-TV.w/2,y:TW.y*T-TV.h/2});
 function updTownPill(){const n=Object.keys(S.tg).length;$('#tgp').innerHTML=`${UI.giftS}<b>${n} / ${GIFTS.length}</b>`}
 function openTown(){
  if(!TGRID)buildTown();
- go('town');fitTown();TW.cam=camTarget();
+ go('town');fitTown();TW.free=false;TW.cam=camTarget();
  const k=1.45*T/300,k2=.66*T/150;
  tw.innerHTML=townArt()+`<g id="twg">${giftsArt()}</g><g id="twm"></g><g id="twP"><g id="twPF"><g transform="translate(${-80*k2} ${.3*T-146*k2}) scale(${k2})">${pup(S.pup)}</g></g></g><g id="twG"><g transform="translate(${-100*k} ${.34*T-286*k}) scale(${k})">${girl(S.look)}</g></g>`;
  if(!TW.trail.length)TW.trail=[{x:TW.x-.7,y:TW.y},{x:TW.x,y:TW.y}];
@@ -877,14 +968,14 @@ function placeTown(bob){
  $('#twP').setAttribute('transform',`translate(${(q.x*T).toFixed(1)} ${(q.y*T).toFixed(1)})`);$('#twPF').setAttribute('transform',`scale(${TW.flip} 1)`);
 }
 function townLoop(t){
- traf=requestAnimationFrame(townLoop);const dt=tlast?Math.min(.05,(t-tlast)/1000):0;tlast=t;let moved=false;
+ traf=requestAnimationFrame(townLoop);const dt=tlast?Math.min(.05,(t-tlast)/1000):0;tlast=t;if(modalOn())return;let moved=false;
  if(TW.path.length){
-  const [nx,ny]=TW.path[0],tx=nx+.5,ty=ny+.5,dx=tx-TW.x,dy=ty-TW.y,d=Math.hypot(dx,dy),st=4.2*dt;
+  const [nx,ny]=TW.path[0],tx=nx+.5,ty=ny+.5,dx=tx-TW.x,dy=ty-TW.y,d=Math.hypot(dx,dy),st=(TW.path.length>12?6.4:4.6)*dt;
   if(d<=st){TW.x=tx;TW.y=ty;TW.path.shift();onTile(nx,ny)}else{TW.x+=dx/d*st;TW.y+=dy/d*st}
   moved=true;twT+=dt;const lt=TW.trail[TW.trail.length-1];if(Math.hypot(TW.x-lt.x,TW.y-lt.y)>.03){TW.trail.push({x:TW.x,y:TW.y});if(TW.trail.length>300)TW.trail.shift()}
   if(!TW.path.length)arrive();
  }
- const ct=camTarget();TW.cam.x+=(ct.x-TW.cam.x)*Math.min(1,dt*5);TW.cam.y+=(ct.y-TW.cam.y)*Math.min(1,dt*5);
+ if(!TW.free){const ct=camTarget();TW.cam.x+=(ct.x-TW.cam.x)*Math.min(1,dt*5);TW.cam.y+=(ct.y-TW.cam.y)*Math.min(1,dt*5)}
  placeTown(moved?-Math.abs(Math.sin(twT*12))*4:0);
 }
 function onTile(x,y){
@@ -895,15 +986,19 @@ function arrive(){
  if(b.act){openAct(b.act);return}
  if(b.say){say(b.say);const el=$('#bd'+BLD.indexOf(b));if(el){el.classList.remove('wig');void el.getBoundingClientRect();el.classList.add('wig')}}
 }
+function toot(){tone(523,.25,'square',.08);tone(659,.35,'square',.08,.28);say('Choo choo!',true)}
 function townTap(e){
- if(scr!=='town'||$('#modal').classList.contains('on'))return;audio();
  const p=svgPt(tw,e),tx=Math.floor(p.x/T),ty=Math.floor(p.y/T);
+ if(ty===26&&tx!==30){toot();return}
  const b=BLD.find(b=>tx>=b.x&&tx<b.x+b.w&&ty>=b.y&&ty<b.y+b.h);
  const dest=b?b.door:walk(tx,ty)?[tx,ty]:nearWalk(tx,ty);if(!dest)return;
  const sx=Math.floor(TW.x),sy=Math.floor(TW.y),path=tpath(sx,sy,dest[0],dest[1]);if(!path)return;
- TW.path=[[sx,sy],...path];TW.dest=b||null;sfx.tap();
+ TW.path=[[sx,sy],...path];TW.dest=b||null;TW.free=false;sfx.tap();
  $('#twm').innerHTML=`<circle class="tmk" cx="${dest[0]*T+T/2}" cy="${dest[1]*T+T/2}" r="22" fill="none" stroke="#fff" stroke-width="6"/>`;
 }
+function townDown(e){if(scr!=='town'||modalOn())return;audio();tdn={id:e.pointerId,x:e.clientX,y:e.clientY,cx:TW.cam.x,cy:TW.cam.y,pan:false};try{tw.setPointerCapture(e.pointerId)}catch(_){}}
+function townMove(e){if(!tdn||e.pointerId!==tdn.id)return;const dx=e.clientX-tdn.x,dy=e.clientY-tdn.y;if(!tdn.pan&&Math.hypot(dx,dy)>14){tdn.pan=true;TW.free=true}if(tdn.pan){TW.cam=camClamp({x:tdn.cx-dx/TV.s,y:tdn.cy-dy/TV.s});placeTown(0)}}
+function townUp(e){if(!tdn||e.pointerId!==tdn.id)return;const d=tdn;tdn=null;if(!d.pan&&e.type==='pointerup')townTap(e)}
 
 /* ---------- town activities ---------- */
 const as=$('#as');
@@ -924,7 +1019,7 @@ function clap(){if(!AC||S.mute)return;try{const len=Math.floor(AC.sampleRate*.06
 function music(){if(!AC||S.mute)return;const N={C4:262,D4:294,E4:330,F4:349,G4:392,A4:440,C5:523,D5:587,E5:659,F5:698,G5:784,A5:880,C6:1047},mel='C5 E5 G5 E5 F5 A5 G5 - E5 G5 C6 G5 A5 G5 E5 - D5 F5 A5 F5 G5 E5 C5 - D5 E5 F5 D5 C5 - - -'.split(' '),bass='C4 C4 F4 F4 C4 C4 G4 G4 C4 C4 F4 F4 G4 G4 C4 C4'.split(' '),b=.26;
  for(let r=0;r<2;r++){mel.forEach((n,i)=>{if(n!=='-')tone(N[n],b*.9,'triangle',.1,(r*mel.length+i)*b)});bass.forEach((n,i)=>tone(N[n]/2,b*1.8,'sine',.12,(r*bass.length+i)*b*2))}}
 function openAct(k){go('act');ACT=ACTS[k];ACT.key=k;ACT.fin=false;as.style.background=ACT.bg;setProg(0,0);ACT.start();cancelAnimationFrame(araf);alast=0;araf=requestAnimationFrame(actLoop)}
-function actLoop(t){araf=requestAnimationFrame(actLoop);const dt=alast?Math.min(.05,(t-alast)/1000):0;alast=t;if(ACT&&ACT.tick)ACT.tick(dt,t/1000)}
+function actLoop(t){araf=requestAnimationFrame(actLoop);const dt=alast?Math.min(.05,(t-alast)/1000):0;alast=t;if(modalOn())return;if(ACT&&ACT.tick)ACT.tick(dt,t/1000)}
 function actDone(line){
  if(!ACT||ACT.fin)return;ACT.fin=true;const k=ACT.key,first=!S.ta[k];S.ta[k]=1;save();sfx.win();confetti();say(line);
  setTimeout(()=>{if(scr!=='act'||!ACT||ACT.key!==k)return;const again=()=>openAct(k);
@@ -967,7 +1062,7 @@ const ACTS={
    let fl='';for(let i=-12;i<30;i++)for(let j=0;j<16;j++)if((i+j)%2===0)fl+=`<rect x="${i*60}" y="${480+j*60}" width="60" height="60" fill="#ffd9d2"/>`;
    let br='';for(let y=250;y<480;y+=22)for(let x=760+((y/22)%2?0:20);x<980;x+=40)br+=`<rect x="${x}" y="${y}" width="36" height="18" rx="3" fill="#b4513f" opacity=".5"/>`;
    const btn=(i)=>{const x=80+i*140,ic={0:`<rect x="-18" y="-24" width="36" height="46" rx="8" fill="#e8463a"/><rect x="-14" y="-32" width="28" height="10" rx="3" fill="#fff"/>`,1:`<path d="M-26 16L26 16L20 -18Z" fill="#ffd95a" stroke="#e8b820" stroke-width="3" stroke-linejoin="round"/><circle cx="6" cy="2" r="4" fill="#ffc23d"/><circle cx="-6" cy="10" r="3" fill="#ffc23d"/>`}[i];return `<g transform="translate(${x} 620)"><rect x="-58" y="-56" width="116" height="112" rx="24" fill="#fff" stroke="#f0d6c0" stroke-width="4"/>${ic||topping({k:TOPS[i][0],x:0,y:0,a:0},0).replace('<g ','<g transform="scale(1.6)" ')}</g>`};
-   as.innerHTML=BG('#fff6ea')+`<rect x="-1500" y="480" width="4000" height="1500" fill="#fff"/>`+fl+`<rect x="245" y="34" width="510" height="64" rx="20" fill="#d0342c" stroke="#fff" stroke-width="6"/><path d="M466 36l6 -26l14 14l14 -20l14 20l14 -14l6 26z" fill="url(#gold)" stroke="#e0a030" stroke-width="3" stroke-linejoin="round"/>`+ATX(500,80,'PIZZA KING',40,'#fff')+`<path d="M750 480V270Q865 120 990 270V480Z" fill="#c8614f"/>${br}<path d="M800 480V350Q865 270 940 350V480Z" fill="#3a2230"/><g id="fire"></g>`+girlAt(80,480,.78)+`<ellipse cx="430" cy="318" rx="214" ry="206" fill="#d9a46a"/><rect x="410" y="510" width="40" height="70" rx="10" fill="#c48c52"/><g id="pzw"><g id="pz"></g></g>`+[0,1,2,3,4,5,6].map(btn).join('');
+   as.innerHTML=BG('#fff6ea')+`<rect x="-1500" y="480" width="4000" height="1500" fill="#fff"/>`+fl+`<rect x="245" y="34" width="510" height="64" rx="20" fill="#d0342c" stroke="#fff" stroke-width="6"/><path d="M466 36l6 -26l14 14l14 -20l14 20l14 -14l6 26z" fill="url(#gold)" stroke="#e0a030" stroke-width="3" stroke-linejoin="round"/>`+ATX(500,80,'PIZZA KING',40,'#fff')+`<path d="M750 480V270Q865 120 990 270V480Z" fill="#c8614f"/>${br}<path d="M800 480V350Q865 270 940 350V480Z" fill="#3a2230"/><g>${[0,1,2].map(i=>`<path class="flame" style="animation-delay:-${i*.17}s" d="M${838+i*26} 476Q${830+i*26} 436 ${850+i*26} 400Q${866+i*26} 436 ${858+i*26} 476Z" fill="${i===1?'#ffd84d':'#ff8a3c'}"/>`).join('')}</g>`+girlAt(80,480,.78)+`<ellipse cx="430" cy="318" rx="214" ry="206" fill="#d9a46a"/><rect x="410" y="510" width="40" height="70" rx="10" fill="#c48c52"/><g id="pzwrap"><g id="pzza"></g></g>`+[0,1,2,3,4,5,6].map(btn).join('');
    this.draw();say('Welcome to Pizza King! Let\'s make a pizza!')},
   draw(){const cx=430,cy=310,b=this.st==='eat';let pz=`<circle cx="${cx}" cy="${cy}" r="186" fill="${b?'#e3a157':'#f6cf8e'}"/><circle cx="${cx}" cy="${cy}" r="180" fill="none" stroke="${b?'#c9853f':'#e8b56a'}" stroke-width="10"/>`;
    if(this.sauce)pz+=`<circle cx="${cx}" cy="${cy}" r="158" fill="#e8463a"/>`;
@@ -976,7 +1071,7 @@ const ACTS={
    if(b){let d='';for(const i of this.left){const a0=i*Math.PI/4-Math.PI/2,a1=a0+Math.PI/4;d+=`M${cx} ${cy}L${(cx+Math.cos(a0)*200).toFixed(1)} ${(cy+Math.sin(a0)*200).toFixed(1)}A200 200 0 0 1 ${(cx+Math.cos(a1)*200).toFixed(1)} ${(cy+Math.sin(a1)*200).toFixed(1)}Z`}
     let cuts='';for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2;cuts+=`M${cx} ${cy}L${(cx+Math.cos(a)*186).toFixed(0)} ${(cy+Math.sin(a)*186).toFixed(0)}`}
     pz=`<defs><clipPath id="pzc"><path d="${d||'M0 0Z'}"/></clipPath></defs><g clip-path="url(#pzc)">${pz}<path d="${cuts}" stroke="#c9853f" stroke-width="4"/></g>`}
-   $('#pz').innerHTML=pz},
+   $('#pzza').innerHTML=pz},
   addTop(k){for(let n=0;n<5;n++){const a=Math.random()*Math.PI*2,rr=30+Math.random()*110;this.top.push({k,x:430+Math.cos(a)*rr,y:310+Math.sin(a)*rr,a:(Math.random()*360)|0})}},
   down(p){
    if(this.st==='make'&&p.y>560){const i=clamp(Math.round((p.x-80)/140),0,6),k=TOPS[i][0];if(k==='sauce')this.sauce=1;else if(k==='cheese')this.cheese=1;else this.addTop(k);sfx.pop();say(TOPS[i][1]);this.draw();aburst(430,310,10,5);return}
@@ -984,8 +1079,7 @@ const ACTS={
    if(this.st==='eat'&&Math.hypot(p.x-430,p.y-310)<200&&this.left.length){const a=(Math.atan2(p.y-310,p.x-430)+Math.PI/2+Math.PI*2)%(Math.PI*2),w=Math.floor(a/(Math.PI/4));let i=this.left.indexOf(w);if(i<0)i=0;this.left.splice(i,1);chomp();aburst(p.x,p.y,10,5);this.draw();if(!this.left.length)actDone('That pizza was delicious!');else if(Math.random()<.35)say(pick(['Yum!','Mmm, pizza!','So cheesy!']))}
   },
   tick(dt,ts){
-   const fire=$('#fire');if(fire)fire.innerHTML=[0,1,2].map(i=>{const h=34+Math.sin(ts*9+i*2)*10;return `<path d="M${838+i*26} 476Q${830+i*26} ${470-h} ${850+i*26} ${440-h}Q${866+i*26} ${470-h} ${858+i*26} 476Z" fill="${i===1?'#ffd84d':'#ff8a3c'}"/>`}).join('');
-   if(this.st!=='bake')return;this.t+=dt;const t=this.t,w=$('#pzw');
+   if(this.st!=='bake')return;this.t+=dt;const t=this.t,w=$('#pzwrap');
    if(t>=2.2&&!this.baked){this.baked=1;this.st='eat';this.draw();this.st='bake'}
    const mv=k=>`translate(${(440*k).toFixed(0)} ${(80*k).toFixed(0)}) translate(430 310) scale(${(1-.65*k).toFixed(3)}) translate(-430 -310)`;
    let tr='';
@@ -1114,7 +1208,7 @@ function init(){
  $('#toTown').innerHTML=UI.town;$('#aBack').innerHTML=UI.town;
  $('#toTown').onclick=()=>{audio();sfx.tap();openTown()};
  $('#aBack').onclick=()=>{sfx.tap();openTown()};
- tw.addEventListener('pointerdown',townTap);
+ tw.addEventListener('pointerdown',townDown);tw.addEventListener('pointermove',townMove);tw.addEventListener('pointerup',townUp);tw.addEventListener('pointercancel',townUp);
  as.addEventListener('pointerdown',e=>{if(!ACT||$('#modal').classList.contains('on'))return;audio();e.preventDefault();adrag=true;try{as.setPointerCapture(e.pointerId)}catch(_){}ACT.down&&ACT.down(svgPt(as,e))});
  as.addEventListener('pointermove',e=>{if(adrag&&ACT&&ACT.move)ACT.move(svgPt(as,e))});
  const aup=()=>{adrag=false;ACT&&ACT.up&&ACT.up()};as.addEventListener('pointerup',aup);as.addEventListener('pointercancel',aup);
